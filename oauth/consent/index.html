@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; connect-src https://hgyzdewcotnggksfwiuu.supabase.co; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Acesso do ofício · Minutas</title>
+<style>
+  :root{
+    --papel:#f6f3ec; --tinta:#1c1b18; --suave:#6b665c; --linha:#ddd6c8;
+    --selo:#7a2e1f; --selo-escuro:#5e2316; --ok:#2f5d3a; --erro:#9b2c1f;
+    --raio:10px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:var(--papel);color:var(--tinta);
+    font:16px/1.5 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    display:flex;align-items:center;justify-content:center;padding:24px;
+    background-image:radial-gradient(circle at 20% 0%,#fffdf8 0,transparent 55%);
+  }
+  main{width:100%;max-width:420px}
+  .marca{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+  .selo{
+    width:44px;height:44px;border-radius:50%;flex:none;
+    border:2px solid var(--selo);display:grid;place-items:center;color:var(--selo);
+    font:600 13px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.08em;
+  }
+  .marca p{margin:0;font:500 13px/1.3 ui-sans-serif,system-ui,sans-serif;color:var(--suave);letter-spacing:.04em;text-transform:uppercase}
+  .marca strong{display:block;color:var(--tinta);font:600 15px/1.3 ui-sans-serif,system-ui,sans-serif;text-transform:none;letter-spacing:0}
+  .cartao{background:#fffdf9;border:1px solid var(--linha);border-radius:var(--raio);padding:28px 26px;box-shadow:0 1px 0 #fff inset,0 12px 32px -20px rgba(40,30,10,.25)}
+  h1{font-size:24px;line-height:1.25;margin:0 0 8px;font-weight:600}
+  .lead{margin:0 0 22px;color:var(--suave)}
+  label{display:block;font:500 13px/1.3 ui-sans-serif,system-ui,sans-serif;margin:0 0 6px;color:var(--suave)}
+  input{
+    width:100%;padding:12px 14px;border:1px solid var(--linha);border-radius:8px;background:#fff;
+    font:16px/1.3 ui-sans-serif,system-ui,sans-serif;color:var(--tinta);outline:none;transition:border-color .15s, box-shadow .15s;
+  }
+  input:focus{border-color:var(--selo);box-shadow:0 0 0 3px rgba(122,46,31,.12)}
+  input.codigo{letter-spacing:.4em;font-size:22px;text-align:center;font-variant-numeric:tabular-nums}
+  button{
+    width:100%;margin-top:16px;padding:12px 16px;border-radius:8px;border:1px solid var(--selo);
+    background:var(--selo);color:#fff;font:600 15px/1 ui-sans-serif,system-ui,sans-serif;cursor:pointer;transition:background .15s, opacity .15s;
+  }
+  button:hover{background:var(--selo-escuro)}
+  button:disabled{opacity:.55;cursor:progress}
+  button.secundario{background:transparent;color:var(--tinta);border-color:var(--linha)}
+  button.secundario:hover{background:#f3eee4}
+  .linha{display:flex;gap:10px}.linha button{flex:1}
+  .ajuda{margin:14px 0 0;font:13px/1.45 ui-sans-serif,system-ui,sans-serif;color:var(--suave)}
+  .ajuda a{color:var(--selo)}
+  .msg{margin:14px 0 0;padding:10px 12px;border-radius:8px;font:14px/1.4 ui-sans-serif,system-ui,sans-serif;display:none}
+  .msg.erro{display:block;background:#fbeeea;color:var(--erro)}
+  .msg.ok{display:block;background:#edf4ee;color:var(--ok)}
+  .itens{list-style:none;padding:0;margin:0 0 6px;border-top:1px solid var(--linha)}
+  .itens li{padding:12px 0;border-bottom:1px solid var(--linha);font:14px/1.45 ui-sans-serif,system-ui,sans-serif;display:flex;gap:10px}
+  .itens li b{font-weight:600}
+  .itens .ic{flex:none;width:18px;height:18px;border-radius:50%;margin-top:1px;display:grid;place-items:center;font-size:11px;color:#fff}
+  .ic.sim{background:var(--ok)} .ic.nao{background:#a69f92}
+  .quem{font:14px/1.4 ui-sans-serif,system-ui,sans-serif;color:var(--suave);margin:0 0 18px}
+  .quem b{color:var(--tinta)}
+  .rodape{margin-top:18px;text-align:center;font:12px/1.4 ui-sans-serif,system-ui,sans-serif;color:var(--suave)}
+  [hidden]{display:none!important}
+  @media (prefers-reduced-motion:no-preference){.cartao{animation:sobe .35s ease-out}@keyframes sobe{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<main>
+  <div class="marca">
+    <div class="selo" aria-hidden="true">M</div>
+    <p>Serviço de minutas<strong>Acesso do ofício</strong></p>
+  </div>
+
+  <section class="cartao" id="tela-carregando">
+    <h1>Um instante…</h1>
+    <p class="lead">Verificando o pedido de acesso.</p>
+  </section>
+
+  <section class="cartao" id="tela-email" hidden>
+    <h1>Entrar</h1>
+    <p class="lead">Use o e-mail cadastrado pela empresa para o seu ofício. Enviaremos um código de acesso.</p>
+    <form id="form-email" novalidate>
+      <label for="email">E-mail</label>
+      <input id="email" type="email" autocomplete="email" inputmode="email" required>
+      <button type="submit">Enviar código</button>
+    </form>
+    <div class="msg" id="msg-email" role="alert"></div>
+  </section>
+
+  <section class="cartao" id="tela-codigo" hidden>
+    <h1>Digite o código</h1>
+    <p class="lead">Enviamos um código para <b id="email-enviado"></b>. Ele vale por alguns minutos.</p>
+    <form id="form-codigo" novalidate>
+      <label for="codigo">Código</label>
+      <input id="codigo" class="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required>
+      <button type="submit">Entrar</button>
+    </form>
+    <p class="ajuda">O e-mail também traz um link: abrir o link neste mesmo navegador tem o mesmo efeito. <a href="#" id="trocar-email">Usar outro e-mail</a></p>
+    <div class="msg" id="msg-codigo" role="alert"></div>
+  </section>
+
+  <section class="cartao" id="tela-consentimento" hidden>
+    <h1>Autorizar o Claude</h1>
+    <p class="quem">Conectado como <b id="usuario"></b>. O aplicativo <b id="cliente"></b> pede acesso ao serviço de minutas do seu ofício.</p>
+    <ul class="itens">
+      <li><span class="ic sim">✓</span><span><b>Poderá</b> consultar as perguntas de cada ato e montar minutas com lacunas, no padrão do seu ofício.</span></li>
+      <li><span class="ic sim">✓</span><span><b>Poderá</b> registrar se cada minuta ficou completa ou com pendências (só a contagem).</span></li>
+      <li><span class="ic nao">✕</span><span><b>Não recebe</b> nomes, documentos, endereços, valores ou qualquer dado das partes: esses dados ficam no seu computador e no seu Drive.</span></li>
+    </ul>
+    <div class="linha">
+      <button class="secundario" id="recusar" type="button">Recusar</button>
+      <button id="autorizar" type="button">Autorizar</button>
+    </div>
+    <p class="ajuda">Você pode desconectar a qualquer momento em Configurações › Conectores, no Claude.</p>
+    <div class="msg" id="msg-consentimento" role="alert"></div>
+  </section>
+
+  <section class="cartao" id="tela-aviso" hidden>
+    <h1 id="aviso-titulo"></h1>
+    <p class="lead" id="aviso-texto"></p>
+  </section>
+
+  <p class="rodape">Acesso restrito a ofícios contratantes.</p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+<script>
+(() => {
+  "use strict";
+  const URL_PROJETO = "https://hgyzdewcotnggksfwiuu.supabase.co";
+  const CHAVE_PUBLICA = "sb_publishable_mOm_cCRcHZN1TObzNLvWNA_i76NxCdK";
+
+  const $ = (id) => document.getElementById(id);
+  const telas = ["tela-carregando", "tela-email", "tela-codigo", "tela-consentimento", "tela-aviso"];
+  const mostrar = (id) => telas.forEach((t) => ($(t).hidden = t !== id));
+  const msg = (id, texto, tipo = "erro") => { const el = $(id); el.textContent = texto; el.className = "msg " + (texto ? tipo : ""); };
+  const aviso = (titulo, texto) => { $("aviso-titulo").textContent = titulo; $("aviso-texto").textContent = texto; mostrar("tela-aviso"); };
+  const ocupado = (botao, sim) => { botao.disabled = sim; };
+
+  if (!window.supabase || !window.supabase.createClient) {
+    aviso("Não foi possível carregar", "Verifique a conexão com a internet e recarregue a página.");
+    return;
+  }
+
+  const params = new URLSearchParams(location.search);
+  const authorizationId = params.get("authorization_id");
+  // Guarda o pedido para sobreviver ao retorno do link mágico.
+  if (authorizationId) sessionStorage.setItem("authorization_id", authorizationId);
+  const pedido = authorizationId || sessionStorage.getItem("authorization_id");
+
+  const sb = window.supabase.createClient(URL_PROJETO, CHAVE_PUBLICA, {
+    auth: { persistSession: true, detectSessionInUrl: true, flowType: "pkce" },
+  });
+
+  let emailAtual = "";
+
+  async function iniciar() {
+    if (!pedido) {
+      aviso("Nada a autorizar", "Esta página é aberta pelo Claude quando você conecta o serviço de minutas. Volte ao Claude e conecte por lá.");
+      return;
+    }
+    const { data: { user } } = await sb.auth.getUser();
+    if (!user) { mostrar("tela-email"); $("email").focus(); return; }
+    await consentimento(user);
+  }
+
+  async function consentimento(user) {
+    mostrar("tela-carregando");
+    const { data, error } = await sb.auth.oauth.getAuthorizationDetails(pedido);
+    if (error || !data) {
+      sessionStorage.removeItem("authorization_id");
+      aviso("Pedido expirado ou inválido", "Volte ao Claude e tente conectar de novo. " + (error ? "(" + error.message + ")" : ""));
+      return;
+    }
+    if (!("authorization_id" in data) && data.redirect_url) { location.replace(data.redirect_url); return; }
+    $("usuario").textContent = user.email || "sua conta";
+    $("cliente").textContent = (data.client && data.client.name) || "Claude";
+    mostrar("tela-consentimento");
+  }
+
+  async function decidir(aprovar) {
+    const b1 = $("autorizar"), b2 = $("recusar");
+    ocupado(b1, true); ocupado(b2, true); msg("msg-consentimento", "");
+    const fn = aprovar ? sb.auth.oauth.approveAuthorization : sb.auth.oauth.denyAuthorization;
+    const { data, error } = await fn.call(sb.auth.oauth, pedido);
+    if (error || !data || !data.redirect_url) {
+      ocupado(b1, false); ocupado(b2, false);
+      msg("msg-consentimento", "Não foi possível concluir: " + (error ? error.message : "resposta inesperada") + ". Tente de novo.");
+      return;
+    }
+    sessionStorage.removeItem("authorization_id");
+    msg("msg-consentimento", aprovar ? "Autorizado. Voltando ao Claude…" : "Recusado. Voltando ao Claude…", aprovar ? "ok" : "erro");
+    location.replace(data.redirect_url);
+  }
+
+  $("form-email").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = $("email").value.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg("msg-email", "Confira o e-mail."); return; }
+    const botao = e.submitter || e.target.querySelector("button");
+    ocupado(botao, true); msg("msg-email", "");
+    const retorno = location.origin + location.pathname + "?authorization_id=" + encodeURIComponent(pedido);
+    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: retorno } });
+    ocupado(botao, false);
+    if (error) {
+      // Não revelamos se o e-mail existe: a mensagem é a mesma para conta inexistente.
+      const limite = /rate|seconds|too many/i.test(error.message);
+      msg("msg-email", limite ? "Muitas tentativas. Aguarde um minuto e tente de novo." : "Não foi possível enviar o código para este e-mail. Confira o endereço ou fale com a empresa.");
+      return;
+    }
+    emailAtual = email;
+    $("email-enviado").textContent = email;
+    mostrar("tela-codigo"); $("codigo").focus();
+  });
+
+  $("form-codigo").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const token = $("codigo").value.replace(/\D/g, "");
+    if (token.length < 6) { msg("msg-codigo", "O código tem 6 dígitos ou mais."); return; }
+    const botao = e.submitter || e.target.querySelector("button");
+    ocupado(botao, true); msg("msg-codigo", "");
+    const { data, error } = await sb.auth.verifyOtp({ email: emailAtual, token, type: "email" });
+    ocupado(botao, false);
+    if (error || !data.user) { msg("msg-codigo", "Código inválido ou vencido. Peça um novo código."); return; }
+    await consentimento(data.user);
+  });
+
+  $("trocar-email").addEventListener("click", (e) => { e.preventDefault(); mostrar("tela-email"); $("email").focus(); });
+  $("autorizar").addEventListener("click", () => decidir(true));
+  $("recusar").addEventListener("click", () => decidir(false));
+
+  sb.auth.onAuthStateChange((evento, sessao) => {
+    // Retorno pelo link do e-mail: a sessão aparece sozinha.
+    if (evento === "SIGNED_IN" && sessao && !$("tela-email").hidden) consentimento(sessao.user);
+  });
+
+  iniciar().catch((e) => aviso("Algo deu errado", "Recarregue a página. Se persistir, fale com a empresa. (" + e.message + ")"));
+})();
+</script>
+</body>
+</html>
